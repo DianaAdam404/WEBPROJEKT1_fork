@@ -1,14 +1,64 @@
-nav {
-    background-color: #098d97;
-    padding: 1rem;
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem max(1.5rem, calc((100% - 70rem) / 2));
+    color: #fff;
+    background: #087c83;
 }
 
-nav a {
+.site-nav a,
+.nav-logout {
     color: white;
     text-decoration: none;
-    margin-right: 1rem;
 }
 
-nav a:hover {
+.site-nav a:hover,
+.nav-logout:hover {
     text-decoration: underline;
+}
+
+.site-brand {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.nav-user-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-logout {
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 520px) {
+    .site-nav {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .nav-user {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .nav-user-links {
+        flex-wrap: wrap;
+    }
 }

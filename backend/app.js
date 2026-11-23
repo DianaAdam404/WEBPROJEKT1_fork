@@ -15,12 +15,25 @@ import cors from 'cors';
 //var indexRouter = require('./routes/index');
 //var usersRouter = require('./routes/users');
 import indexRouter from './routes/index.js';
-import usersRouter from './routes/users.js';
+import usersRouter, { authRouter } from './routes/users.js';
 import termekekRouter from './routes/termekek.js';
 
 var app = express();
+const allowedOrigins = new Set([
+  process.env.FRONTEND_ORIGIN,
+  'http://localhost:5173',
+  'http://127.0.0.1:5173'
+].filter(Boolean));
 
-app.use(cors());  // Engedélyezés minden domain számára (CORS)
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
+  credentials: true
+}));
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -31,6 +44,7 @@ const __dirname = path.dirname(__filename);
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
+app.use('/', authRouter);
 app.use('/users', usersRouter);
 app.use('/termekek', termekekRouter);
 

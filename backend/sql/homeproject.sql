@@ -1,0 +1,21 @@
+CREATE DATABASE IF NOT EXISTS homeproject
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_hungarian_ci;
+
+USE homeproject;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT NOT NULL AUTO_INCREMENT,
+  email VARCHAR(50) NOT NULL,
+  password VARCHAR(60) NOT NULL,
+  name VARCHAR(50) NOT NULL,
+  role INT NOT NULL DEFAULT 0,
+  phone VARCHAR(255) DEFAULT NULL,
+  created TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  lastlogin DATETIME DEFAULT NULL,
+  profileimage VARCHAR(255) DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY users_email_unique (email)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_hungarian_ci;

@@ -1,10 +1,10 @@
 footer {
-    background-color: #f7f6f6;
+    background-color: #edf2f2;
     text-align: center;
-    padding: 10px;
-    position: fixed;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 1rem;
+    color: #536365;
+}
+
+footer p {
+    margin: 0;
 }
