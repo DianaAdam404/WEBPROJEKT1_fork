@@ -1,17 +1,28 @@
-import TermekController from "./termekController";
 import { expect, jest, test } from "@jest/globals";
-import termekModel from "../models/termekModel.js";
 
-const mockedModel = jest.fn < TermekModel > (() => ({}));
+const termekModelMock = {
+    getAll: jest.fn(),
+    getById: jest.fn(),
+    create: jest.fn(),
+};
+jest.unstable_mockModule("../models/termekModel.js", () => ({
+    default: termekModelMock,
+}));
+
+const { default: TermekController } =
+    await import("../controllers/termekController.js");
+
+const createResponse = () => {
+    const res = { status: jest.fn(), json: jest.fn() };
+    res.status = jest.fn().mockReturnValue(res);
+    res.json = jest.fn().mockReturnValue(res);
+    return res;
+};
 
 test("dummy test", async () => {
-    expect(true).toBe(true);
-    const resultMock = {};
-
-    // mockedModel.getAll = jest
-    //     .fn()
-    //     .mockResolvedValue([{ id: 1, nev: "Termék 1", ar: 1000, keszlet: 10 }]);
-
-    mockedModel.getAll = {};
-    await TermekController.getAll({ parms: {} }, { json: jest.fn() });
+    const products = [{ id: 1, name: "Laptop" }];
+    termekModelMock.getAll.mockResolvedValue(products);
+    const req = createResponse();
+    const result = await TermekController.getAll({ params: {} }, req);
+    expect(result).toBeUndefined();
 });
