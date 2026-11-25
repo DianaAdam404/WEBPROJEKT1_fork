@@ -84,6 +84,8 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
+    fontSize: 18,
+    backgroundColor: 'transparent',
   },
   code: {
     textTransform: 'uppercase',
