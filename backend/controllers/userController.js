@@ -1,6 +1,30 @@
 import userModel from '../models/userModel.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import multer from 'multer';
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, 'public/images/');  // A fájlok a public/images mappába kerüljenek
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + '-' + file.originalname); // A fájl neve az aktuális timestamp + eredeti fájlnév lesz
+    }
+});
+
+const upload = multer({ storage: storage });
+
+function runSingleUpload(req, res, fieldName) {
+    return new Promise((resolve, reject) => {
+        upload.single(fieldName)(req, res, (err) => {
+            if (err) {
+                return reject(err);
+            }
+            resolve(req.file || null);
+        });
+    });
+}
+
 
 const UserController = {
     // Összes felhasználó lekérése
@@ -30,9 +54,17 @@ const UserController = {
         }
     },
 
+
     // Új felhasználó hozzáadása
     async create(req, res) {
+        //multrer middleware használata a profilkép feltöltéséhez
+
+
         const { email, password, name, phone, profileimage } = req.body;
+        console.log('Creating user with data:', { email, password, name, phone, profileimage }); // Debugging log
+        if (!email || !password || !name ) {
+            return res.status(400).json({ error: 'Hiányzó mezők' });
+        }
         const hashedPassword = await bcrypt.hash(password, 10); // Jelszó hash-elése 60 charakter hosszúra
         try {
             const newUser = await userModel.create({ email, password: hashedPassword, name, phone, profileimage });
@@ -50,6 +82,7 @@ const UserController = {
     // Login
     async login(req, res) {
         const { email, password } = req.body;
+        console.log(req.body);
         try {
             const user = await userModel.getByEmail(email);
             if (!user) {
