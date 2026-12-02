@@ -11,6 +11,7 @@ import logger from 'morgan';
 import { fileURLToPath } from 'url';
 import  'dotenv/config';
 import cors from 'cors';
+import multer from 'multer';
 
 //var indexRouter = require('./routes/index');
 //var usersRouter = require('./routes/users');
@@ -20,7 +21,10 @@ import termekekRouter from './routes/termekek.js';
 
 var app = express();
 
-app.use(cors());  // Engedélyezés minden domain számára (CORS)
+app.use(cors({
+    origin: true, // Engedélyezi minden domain számára
+    credentials: true // Engedélyezi a hitelesítő adatok küldését Cookie-kel (pl. a refresh token)
+}));  
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
