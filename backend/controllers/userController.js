@@ -57,10 +57,12 @@ const UserController = {
 
     // Új felhasználó hozzáadása
     async create(req, res) {
-        //multrer middleware használata a profilkép feltöltéséhez
+        //multer middleware használata a profilkép feltöltéséhez
+        console.log(req.file);
 
-
-        const { email, password, name, phone, profileimage } = req.body;
+        const { email, password, name, phone} = req.body;
+        const profileimage = req.file ? req.file.filename : null; // Ha van feltöltött fájl, akkor a fájl neve, különben null
+        
         console.log('Creating user with data:', { email, password, name, phone, profileimage }); // Debugging log
         if (!email || !password || !name ) {
             return res.status(400).json({ error: 'Hiányzó mezők' });
