@@ -1,5 +1,5 @@
 import * as Device from "expo-device";
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedIcon } from "@/components/animated-icon";
@@ -34,9 +34,12 @@ export default function HomeScreen() {
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
                 <ThemedView style={styles.heroSection}>
-                    <AnimatedIcon />
+                    <Image
+                        source={require("../../assets/images/teleki2.png")}
+                        style={styles.telekiLogo}
+                    />
                     <ThemedText type="title" style={styles.title}>
-                        SZIAAAAAAAA
+                        Teleki mobilapp
                     </ThemedText>
                 </ThemedView>
 
@@ -108,5 +111,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.three,
         paddingVertical: Spacing.four,
         borderRadius: Spacing.four,
+    },
+    telekiLogo: {
+        width: 100,
+        height: 100,
+        resizeMode: "contain",
     },
 });

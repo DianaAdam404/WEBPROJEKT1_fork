@@ -37,6 +37,14 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
+            <NativeTabs.Trigger name="products">
+                <NativeTabs.Trigger.Label>Products</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    sf={{ default: "bag", selected: "bag.fill" }}
+                    md="shopping_bag"
+                />
+            </NativeTabs.Trigger>
+
             <NativeTabs.Trigger name="about">
                 <NativeTabs.Trigger.Label>About</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon

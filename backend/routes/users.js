@@ -2,6 +2,8 @@
 import express from 'express';
 import userController from '../controllers/userController.js';
 import { authenticateToken } from '../middleware/authJWT.js';
+import { singleUpload } from '../middleware/singleUpload.js';
+
 var router = express.Router();
 
 //app.js prefix: /users
@@ -11,7 +13,17 @@ router.post('/refresh-token', userController.refreshToken); // Refresh token end
 router.post('/logout', userController.logout); // Logout endpoint
 router.get('/:id', userController.getById); // Felhasználó lekérése ID alapján
 
-router.post('/', userController.create); // Új felhasználó hozzáadása
+router.post('/register',
+singleUpload('profilkep', {
+    folder: 'images',
+    prefix: 'profil',
+    maxSize: 2 * 1024 * 1024, // 2 MB
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp']
+})
+  , userController.create); // Új felhasználó hozzáadása
+
+
+
 router.post('/login', userController.login); // Login
 
 
