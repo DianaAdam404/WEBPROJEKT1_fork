@@ -30,7 +30,7 @@ const UserController = {
     // Összes felhasználó lekérése
     async getAll(req, res) {
         try {
-            const users = await userModel.getAll(); 
+            const users = await userModel.getAll();
             res.json(users);
         } catch (error) {
             console.error('Error fetching users:', error);
@@ -54,17 +54,56 @@ const UserController = {
         }
     },
 
+    // Profil lekérése
+    async getProfile(req, res) {
+        const userId = req.user.id; // A felhasználó ID-je a tokenből származik
+        try {
+            const user = await userModel.getById(userId);
+            const { password, ...userWithoutPassword } = user; // A jelszó eltávolítása a válaszból
+            
+            if (user) {
+                res.json(userWithoutPassword);
+            } else {
+                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            }
+        } catch (error) {
+            console.error('Error fetching user:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
+
+    // Felhasználó frissítése ID alapján
+    async update(req, res) {
+        const id = req.user.id; // A felhasználó ID-je a tokenből származik
+        const { email, password, name, phone } = req.body;
+        if (!email || !password || !name) {
+            return res.status(400).json({ error: 'Hiányzó mezők' });
+        }
+        const hashedPassword = await bcrypt.hash(password, 10); // Jelszó hash-elése 60 charakter hosszúra
+        const profileimage = req.file ? req.file.filename : null; // Ha van feltöltött fájl, akkor a fájl neve, különben null
+        try {
+            const isUpdated = await userModel.update(id, { email, password: hashedPassword, name, phone, profileimage });
+            if (isUpdated) {
+                res.json({ message: 'Felhasználó frissítve' });
+            } else {
+                res.status(404).json({ error: 'Nincs ilyen felhasználó' });
+            }
+        } catch (error) {
+            console.error('Error updating user:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
 
     // Új felhasználó hozzáadása
     async create(req, res) {
         //multer middleware használata a profilkép feltöltéséhez
         console.log(req.file);
 
-        const { email, password, name, phone} = req.body;
+        const { email, password, name, phone } = req.body;
         const profileimage = req.file ? req.file.filename : null; // Ha van feltöltött fájl, akkor a fájl neve, különben null
-        
+
         console.log('Creating user with data:', { email, password, name, phone, profileimage }); // Debugging log
-        if (!email || !password || !name ) {
+        if (!email || !password || !name) {
             return res.status(400).json({ error: 'Hiányzó mezők' });
         }
         const hashedPassword = await bcrypt.hash(password, 10); // Jelszó hash-elése 60 charakter hosszúra
@@ -72,7 +111,7 @@ const UserController = {
             const newUser = await userModel.create({ email, password: hashedPassword, name, phone, profileimage });
             res.status(201).json(newUser);
         } catch (error) {
-            if(error.code === 'ER_DUP_ENTRY') {
+            if (error.code === 'ER_DUP_ENTRY') {
                 res.status(400).json({ error: 'Ez az email cím már létezik' });
                 return;
             }
@@ -105,7 +144,7 @@ const UserController = {
             res.cookie('refreshToken', refreshToken, {
                 httpOnly: true, // Csak a szerver férhet hozzá, nem a kliens oldali JavaScript
                 secure: false, // Csak HTTPS-en keresztül küldhető
-              //  sameSite: 'strict', // CSRF elleni védelem (Cross-Site Request Forgery)
+                //  sameSite: 'strict', // CSRF elleni védelem (Cross-Site Request Forgery)
                 sameSite: 'lax', // A cookie-t a böngésző minden kérésekor elküldi, de a harmadik fél oldalakról érkező kérések esetén nem
                 maxAge: 7 * 24 * 60 * 60 * 1000 // 7 nap
             });
@@ -117,7 +156,7 @@ const UserController = {
                 maxAge: 10 * 60 * 1000 // 10 perc
             });
 
-            res.json({ message: 'Sikeres bejelentkezés'});
+            res.json({ message: 'Sikeres bejelentkezés' });
         } catch (error) {
             console.error('Error during login:', error);
             res.status(500).json({ error: 'Internal Server Error' });
@@ -125,25 +164,25 @@ const UserController = {
     },
 
     async refreshToken(req, res) {
-        console.log('Refresh token request received',req.cookies);
+        console.log('Refresh token request received', req.cookies);
         const refreshToken = req.cookies.refreshToken;
         if (!refreshToken) {
             return res.status(401).json({ error: 'Nincs frissítő token' }); //401 Unauthorized
         }
-        
+
         jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, (err, user) => {
             if (err) {
                 return res.status(401).json({ error: 'Érvénytelen frissítő token' }); //401 Unauthorized
             }
-          const newAccessToken = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_ACCESS_SECRET, { expiresIn: '10m' });
+            const newAccessToken = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_ACCESS_SECRET, { expiresIn: '10m' });
 
-          res.cookie('accessToken', newAccessToken, {
+            res.cookie('accessToken', newAccessToken, {
                 httpOnly: true,
                 secure: false,
                 sameSite: 'strict',
                 maxAge: 10 * 60 * 1000 // 10 perc
             });
-        res.json({ "message": "Sikeres token frissítés" });
+            res.json({ "message": "Sikeres token frissítés" });
         });
     },
     async logout(req, res) {

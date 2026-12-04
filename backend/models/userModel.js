@@ -20,6 +20,14 @@ const UserModel = {
     return { id: result.insertId, ...user };
   },
 
+  // Felhasználó frissítése ID alapján
+  async update(id, user) {
+    const {email, password, name, phone, profileimage} = user;
+    const [result] = await pool.query(`UPDATE users SET email = ?, password = ?, name = ?, phone = ?, profileimage = ? 
+      WHERE id = ?`, [email, password, name, phone, profileimage, id]);
+    return result.affectedRows > 0; // true, ha a frissítés sikeres volt, false, ha nem
+  },
+
     // Felhasználó lekérése email alapján
     async getByEmail(email) {
     const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
