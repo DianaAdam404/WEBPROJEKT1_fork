@@ -13,6 +13,23 @@ const UserModel = {
     return rows[0];
   },
 
+    async getProfileById(id) {
+    const [rows] = await pool.query(
+      'SELECT id, email, name, phone, profileimage, role, lastlogin FROM users WHERE id = ?',
+      [id]
+    );
+    return rows[0];
+  },
+
+    async updateProfile(id, profile) {
+    const { name, phone, profileimage } = profile;
+    await pool.query(
+      'UPDATE users SET name = ?, phone = ?, profileimage = ? WHERE id = ?',
+      [name, phone, profileimage, id]
+    );
+    return this.getProfileById(id);
+  },
+
     // Új felhasználó hozzáadása
     async create(user) {
     const {email, password, name, phone, profileimage } = user;

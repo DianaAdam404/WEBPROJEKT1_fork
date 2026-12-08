@@ -32,8 +32,13 @@ export function singleUpload(fieldName, options = {}) {
             }
 
             if (err) {
-                return res.status(400).json({
-                    error: err.message || 'Hiba a fájl feltöltése közben'
+                if (err.code === 'INVALID_FILE_TYPE') {
+                    return res.status(400).json({ error: err.message });
+                }
+
+                console.error('Unexpected file upload error:', err);
+                return res.status(500).json({
+                    error: 'Belső szerverhiba a fájlfeltöltés közben'
                 });
             }
 

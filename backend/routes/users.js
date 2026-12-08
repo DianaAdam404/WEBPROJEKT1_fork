@@ -11,6 +11,19 @@ router.get('/', userController.getAll); // Összes felhasználó lekérése
 router.get('/test', authenticateToken, userController.test); // Test endpoint
 router.post('/refresh-token', userController.refreshToken); // Refresh token endpoint
 router.post('/logout', userController.logout); // Logout endpoint
+router.get('/profile', authenticateToken, userController.getProfile);
+router.put(
+    '/profile',
+    authenticateToken,
+    singleUpload('profilkep', {
+        folder: 'images',
+        prefix: 'profil',
+        maxSize: 2 * 1024 * 1024,
+        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+        includeUserId: true
+    }),
+    userController.updateProfile
+);
 router.get('/:id', userController.getById); // Felhasználó lekérése ID alapján
 
 router.post('/register',

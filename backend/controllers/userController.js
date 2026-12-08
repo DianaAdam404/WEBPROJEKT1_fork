@@ -2,6 +2,11 @@ import userModel from "../models/userModel.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import multer from "multer";
+import { unlink } from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -50,6 +55,68 @@ const UserController = {
         } catch (error) {
             console.error("Error fetching user:", error);
             res.status(500).json({ error: "Internal Server Error" });
+        }
+    },
+
+    async getProfile(req, res) {
+        try {
+            const user = await userModel.getProfileById(req.user.id);
+            if (!user) {
+                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
+            }
+            return res.json(user);
+        } catch (error) {
+            console.error("Error fetching profile:", error);
+            return res.status(500).json({ error: "Internal Server Error" });
+        }
+    },
+
+    async updateProfile(req, res) {
+        const { id } = req.user;
+        const { name, phone } = req.body;
+
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ error: "A név megadása kötelező" });
+        }
+
+        try {
+            const currentUser = await userModel.getProfileById(id);
+            if (!currentUser) {
+                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
+            }
+
+            const updatedUser = await userModel.updateProfile(id, {
+                name: name.trim(),
+                phone: phone ?? currentUser.phone,
+                profileimage: req.file?.filename ?? currentUser.profileimage
+            });
+            if (!updatedUser) {
+                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
+            }
+
+            if (
+                req.file &&
+                currentUser.profileimage &&
+                currentUser.profileimage !== updatedUser.profileimage
+            ) {
+                const oldImagePath = path.join(
+                    __dirname,
+                    "..",
+                    "public",
+                    "images",
+                    path.basename(currentUser.profileimage)
+                );
+                try {
+                    await unlink(oldImagePath);
+                } catch (error) {
+                    console.error("Error removing old profile image:", error);
+                }
+            }
+
+            return res.status(200).json(updatedUser);
+        } catch (error) {
+            console.error("Error updating profile:", error);
+            return res.status(500).json({ error: "Internal Server Error" });
         }
     },
 
