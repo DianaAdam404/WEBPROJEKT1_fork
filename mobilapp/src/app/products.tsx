@@ -1,117 +1,77 @@
+import { StyleSheet, Text, View, FlatList, Image, useColorScheme } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+//import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import axios from 'axios';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+const PRODUCTS_URL = 'https://dummyjson.com/products?limit=20';
 
 type Product = {
   id: number;
   title: string;
+  description: string;
   price: number;
-  stock: number;
   thumbnail: string;
 };
 
-type DummyJsonProductsResponse = {
-  products: Product[];
-};
-
-const DUMMY_JSON_PRODUCTS_URL = 'https://dummyjson.com/products';
-
 export default function ProductsScreen() {
-  const theme = useTheme();
-  const safeAreaInsets = useSafeAreaInsets();
+  const scheme = useColorScheme();
+  const isDark = scheme === 'dark';
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const contentInsets = {
-    paddingTop: safeAreaInsets.top + Spacing.three,
-    paddingBottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-
-  const loadProducts = async (isRefresh = false) => {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-
-    try {
-      const response = await fetch(DUMMY_JSON_PRODUCTS_URL);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const data = (await response.json()) as DummyJsonProductsResponse;
-      setProducts(data.products);
-    } catch {
-      setError('Nem sikerült betölteni a termékeket.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
 
   useEffect(() => {
-    void loadProducts();
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get(PRODUCTS_URL);
+        setProducts(response.data.products);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+      }
+    };
+
+    fetchProducts();
   }, []);
 
   return (
-    <FlatList
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.contentContainer, contentInsets]}
-      data={products}
-      keyExtractor={(item) => item.id.toString()}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => void loadProducts(true)}
-          tintColor={theme.text}
-        />
-      }
-      ListHeaderComponent={
-        <ThemedText type="title" style={styles.title}>
-          Termékek
-        </ThemedText>
-      }
-      ListEmptyComponent={
-        loading ? (
-          <ActivityIndicator size="large" color={theme.text} />
-        ) : (
-          <ThemedText themeColor="textSecondary">{error ?? 'Nincs termék.'}</ThemedText>
-        )
-      }
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() => void Linking.openURL(`${DUMMY_JSON_PRODUCTS_URL}/${item.id}`)}
-          style={({ pressed }) => [
-            styles.productCard,
-            { opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <ThemedView type="backgroundElement" style={styles.productCardContent}>
+    <SafeAreaView style={{ flex: 1 }}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: isDark ? '#000000' : '#ffffff' },
+      ]}
+    >
+      <Text style={[styles.title, { color: isDark ? '#ffffff' : '#000000' }]}>
+        Termékek
+      </Text>
+      <FlatList
+        data={products}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <View
+            style={{
+              padding: 10,
+              borderBottomWidth: 1,
+              borderBottomColor: isDark ? '#ffffff' : '#000000',
+            }}
+          >
+            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
+              {item.title}
+            </Text>
+            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
+              {item.description}
+            </Text>
+            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
+              Ár: ${item.price}
+            </Text>
             <Image
               source={{ uri: item.thumbnail }}
-              style={styles.productImage}
-              contentFit="cover"
+              style={{ width: 100, height: 100 }}
             />
-            <ThemedView type="backgroundElement" style={styles.productDetails}>
-              <ThemedText type="subtitle">{item.title}</ThemedText>
-              <ThemedText themeColor="textSecondary">Ár: ${item.price}</ThemedText>
-              <ThemedText themeColor="textSecondary">Készlet: {item.stock} db</ThemedText>
-              <ThemedText type="linkPrimary">Részletek megnyitása</ThemedText>
-            </ThemedView>
-          </ThemedView>
-        </Pressable>
-      )}
-    />
-  );
+          </View>
+        )}
+      />
+    </View>
+  </SafeAreaView>
 }
 
 const styles = StyleSheet.create({
@@ -142,7 +102,9 @@ const styles = StyleSheet.create({
   },
   productDetails: {
     flex: 1,
-    justifyContent: 'center',
-    gap: Spacing.one,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
   },
 });

@@ -58,65 +58,49 @@ const UserController = {
         }
     },
 
+    // Profil lekérése
     async getProfile(req, res) {
+        const userId = req.user.id; // A felhasználó ID-je a tokenből származik
         try {
-            const user = await userModel.getProfileById(req.user.id);
-            if (!user) {
-                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
+            const user = await userModel.getById(userId);
+            const { password, ...userWithoutPassword } = user; // A jelszó eltávolítása a válaszból
+
+            if (user) {
+                res.json(userWithoutPassword);
+            } else {
+                res.status(404).json({ error: "Nincs ilyen felhasználó" });
             }
-            return res.json(user);
         } catch (error) {
-            console.error("Error fetching profile:", error);
-            return res.status(500).json({ error: "Internal Server Error" });
+            console.error("Error fetching user:", error);
+            res.status(500).json({ error: "Internal Server Error" });
         }
     },
 
-    async updateProfile(req, res) {
-        const { id } = req.user;
-        const { name, phone } = req.body;
-
-        if (typeof name !== "string" || !name.trim()) {
-            return res.status(400).json({ error: "A név megadása kötelező" });
+    // Felhasználó frissítése ID alapján
+    async update(req, res) {
+        const id = req.user.id; // A felhasználó ID-je a tokenből származik
+        const { email, password, name, phone } = req.body;
+        if (!email || !password || !name) {
+            return res.status(400).json({ error: "Hiányzó mezők" });
         }
-
+        const hashedPassword = await bcrypt.hash(password, 10); // Jelszó hash-elése 60 charakter hosszúra
+        const profileimage = req.file ? req.file.filename : null; // Ha van feltöltött fájl, akkor a fájl neve, különben null
         try {
-            const currentUser = await userModel.getProfileById(id);
-            if (!currentUser) {
-                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
-            }
-
-            const updatedUser = await userModel.updateProfile(id, {
-                name: name.trim(),
-                phone: phone ?? currentUser.phone,
-                profileimage: req.file?.filename ?? currentUser.profileimage
+            const isUpdated = await userModel.update(id, {
+                email,
+                password: hashedPassword,
+                name,
+                phone,
+                profileimage,
             });
-            if (!updatedUser) {
-                return res.status(404).json({ error: "Nincs ilyen felhasználó" });
+            if (isUpdated) {
+                res.json({ message: "Felhasználó frissítve" });
+            } else {
+                res.status(404).json({ error: "Nincs ilyen felhasználó" });
             }
-
-            if (
-                req.file &&
-                currentUser.profileimage &&
-                currentUser.profileimage !== updatedUser.profileimage
-            ) {
-                const oldImagePath = path.join(
-                    __dirname,
-                    "..",
-                    "public",
-                    "images",
-                    path.basename(currentUser.profileimage)
-                );
-                try {
-                    await unlink(oldImagePath);
-                } catch (error) {
-                    console.error("Error removing old profile image:", error);
-                }
-            }
-
-            return res.status(200).json(updatedUser);
         } catch (error) {
-            console.error("Error updating profile:", error);
-            return res.status(500).json({ error: "Internal Server Error" });
+            console.error("Error updating user:", error);
+            res.status(500).json({ error: "Internal Server Error" });
         }
     },
 
@@ -150,9 +134,8 @@ const UserController = {
             res.status(201).json(newUser);
         } catch (error) {
             if (error.code === "ER_DUP_ENTRY") {
-                return res
-                    .status(400)
-                    .json({ error: "Ez az email cím már létezik" });
+                res.status(400).json({ error: "Ez az email cím már létezik" });
+                return;
             }
             console.error("Error creating user:", error);
             return res.status(500).json({ error: "Internal Server Error" });
