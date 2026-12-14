@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View, FlatList, Image, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-//import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
@@ -33,78 +32,92 @@ export default function ProductsScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-    <View
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
       style={[
         styles.container,
         { backgroundColor: isDark ? '#000000' : '#ffffff' },
       ]}
     >
-      <Text style={[styles.title, { color: isDark ? '#ffffff' : '#000000' }]}>
-        Termékek
-      </Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: isDark ? '#ffffff' : '#000000' }]}>
+          Termékek
+        </Text>
+      </View>
       <FlatList
         data={products}
         keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View
-            style={{
-              padding: 10,
-              borderBottomWidth: 1,
-              borderBottomColor: isDark ? '#ffffff' : '#000000',
-            }}
+            style={[
+              styles.productCard,
+              {
+                backgroundColor: isDark ? '#1c1c1c' : '#f2f2f2',
+                borderColor: isDark ? '#444444' : '#dddddd',
+              },
+            ]}
           >
-            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
-              {item.title}
-            </Text>
-            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
-              {item.description}
-            </Text>
-            <Text style={{ color: isDark ? '#ffffff' : '#000000' }}>
-              Ár: ${item.price}
-            </Text>
-            <Image
-              source={{ uri: item.thumbnail }}
-              style={{ width: 100, height: 100 }}
-            />
+            <Image source={{ uri: item.thumbnail }} style={styles.productImage} />
+            <View style={styles.productInfo}>
+              <Text style={[styles.productTitle, { color: isDark ? '#ffffff' : '#000000' }]}>
+                {item.title}
+              </Text>
+              <Text style={[styles.productDescription, { color: isDark ? '#cccccc' : '#555555' }]}>
+                {item.description}
+              </Text>
+              <Text style={[styles.productPrice, { color: isDark ? '#ffffff' : '#000000' }]}>
+                Ár: ${item.price}
+              </Text>
+            </View>
           </View>
         )}
       />
-    </View>
-  </SafeAreaView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-  scrollView: { flex: 1 },
-  contentContainer: {
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-    paddingHorizontal: Spacing.three,
-    gap: Spacing.two,
-  },
-  title: {
-    marginBottom: Spacing.two,
-  },
-  productCard: {
-    borderRadius: Spacing.three,
-  },
-  productCardContent: {
-    flexDirection: 'row',
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-    gap: Spacing.three,
-  },
-  productImage: {
-    width: 96,
-    height: 96,
-    borderRadius: Spacing.two,
-  },
-  productDetails: {
+  container: {
     flex: 1,
+  },
+  header: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    gap: 12,
+  },
+  productCard: {
+    flexDirection: 'row',
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 12,
+  },
+  productImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 8,
+  },
+  productInfo: {
+    flex: 1,
+  },
+  productTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  productDescription: {
+    marginTop: 4,
+  },
+  productPrice: {
+    marginTop: 8,
+    fontWeight: '700',
   },
 });

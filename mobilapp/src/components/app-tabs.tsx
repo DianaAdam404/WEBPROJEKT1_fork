@@ -45,6 +45,14 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
+            <NativeTabs.Trigger name="imagegallery">
+                <NativeTabs.Trigger.Label>Gallery</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    sf={{ default: "photo", selected: "photo.fill" }}
+                    md="photo"
+                />
+            </NativeTabs.Trigger>
+
             <NativeTabs.Trigger name="about">
                 <NativeTabs.Trigger.Label>About</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
